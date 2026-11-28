@@ -22,6 +22,18 @@ class RecoveryData {
   int gapSumTotal;
   int largestGap;
 
+  // wheel bools
+  bool wheel_01;
+  bool wheel_05;
+  bool wheel_07;
+  bool wheel_11;
+  bool wheel_13;
+  bool wheel_17;
+  bool wheel_19;
+  bool wheel_23;
+  bool wheel_29;
+  bool wheelChecksComplete;
+
   RecoveryData({
     required this.versionNum,
     required this.fileCount,
@@ -40,6 +52,17 @@ class RecoveryData {
     required this.numGaps,
     required this.gapSumTotal,
     required this.largestGap,
+
+    required this.wheel_01,
+    required this.wheel_05,
+    required this.wheel_07,
+    required this.wheel_11,
+    required this.wheel_13,
+    required this.wheel_17,
+    required this.wheel_19,
+    required this.wheel_23,
+    required this.wheel_29,
+    required this.wheelChecksComplete,
   });
 
   RecoveryData.initial()
@@ -59,5 +82,16 @@ class RecoveryData {
 
       numGaps = 1,
       gapSumTotal = 1,
-      largestGap = 2;
+      largestGap = 2,
+
+      wheel_01 = false,
+      wheel_05 = false,
+      wheel_07 = false,
+      wheel_11 = false,
+      wheel_13 = false,
+      wheel_17 = false,
+      wheel_19 = false,
+      wheel_23 = false,
+      wheel_29 = false,
+      wheelChecksComplete = false;
 }

@@ -43,6 +43,10 @@ class PerTenSecondsStatisticsService {
     int countStart = perTenSecondsStatisticsModel.startingInteger10Sec;
     int countFinish = perTenSecondsStatisticsModel.endingInteger10Sec;
     int count = countFinish - countStart;
+    print('start: $countStart');
+    print('finish: $countFinish');
+    print('count: $count');
+    print('candidates: ${perTenSecondsStatisticsModel.candidateCount10Sec}');
     return ((count - perTenSecondsStatisticsModel.candidateCount10Sec) /
         count *
         100);

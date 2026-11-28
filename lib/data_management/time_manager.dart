@@ -101,6 +101,10 @@ void time10SecCheck(
     print(results);
     perTenSecondsStatisticsModel.time10SecStart =
         perTenSecondsStatisticsModel.time10SecStart + tenSecondsMS;
+    perTenSecondsStatisticsModel.startingInteger10Sec =
+        perTenSecondsStatisticsModel.endingInteger10Sec;
+  } else {
+    perTenSecondsStatisticsModel.endingInteger10Sec = recoveryData.currentPrime;
   }
 }
 

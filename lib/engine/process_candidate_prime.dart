@@ -2,16 +2,66 @@ import 'package:prime_discovery/models/recovery_model.dart';
 import 'package:prime_discovery/models/session_model.dart';
 import 'package:prime_discovery/models/statistics_model.dart';
 import 'package:prime_discovery/data_management/time_manager.dart';
+import 'package:prime_discovery/data_management/file_manager.dart';
 
-void processCandidatePrime(
+Future<void> processCandidatePrime(
   int determinedPrime,
   RecoveryData recoveryData,
   SessionData sessionData,
   Per1MinuteStatisticsModel per1MinuteStatisticsModel,
   PerTenSecondsStatisticsModel perTenSecondsStatisticsModel,
-) {
-  //increment prime count
+  primeCache,
+  configData,
+) async {
   recoveryData.primesDiscoveredCount = recoveryData.primesDiscoveredCount + 1;
+
+  int mill = 0;
+  if (primeCache[recoveryData.primesDiscoveredCount - 1] < 210) {
+    print('${primeCache[recoveryData.primesDiscoveredCount - 1]}');
+  }
+
+  if (recoveryData.primesDiscoveredCount % 1000000 == 0) {
+    mill = (recoveryData.primesDiscoveredCount / 1000000).toInt();
+    print('$mill million determined');
+    print(
+      'Prime #${recoveryData.primesDiscoveredCount}: '
+      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+    );
+  }
+
+  if (recoveryData.primesDiscoveredCount % 1000000 == 1) {
+    print(
+      'Prime #${recoveryData.primesDiscoveredCount}: '
+      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+    );
+  }
+
+  if (recoveryData.primesDiscoveredCount % 1000000 == 2) {
+    print(
+      'Prime #${recoveryData.primesDiscoveredCount}: '
+      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+    );
+  }
+
+  if (recoveryData.primesDiscoveredCount % 1000000 == 3) {
+    print(
+      'Prime #${recoveryData.primesDiscoveredCount}: '
+      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+    );
+  }
+
+  if (recoveryData.primesDiscoveredCount % 1000000 == 4) {
+    print(
+      'Prime #${recoveryData.primesDiscoveredCount}: '
+      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+    );
+  }
+
+  if (recoveryData.primesDiscoveredCount % 13000000 == 0) {
+    mill = (recoveryData.primesDiscoveredCount / 13000000).toInt();
+    print('File #$mill - time to generate file');
+    await writeFile(recoveryData, configData, primeCache);
+  }
 
   //priorPrime assigned currentPrime value - unsure if I need this
   sessionData.priorPrime = recoveryData.currentPrime;
@@ -31,7 +81,6 @@ void processCandidatePrime(
   //1min
   per1MinuteStatisticsModel.candidateCount1Min =
       per1MinuteStatisticsModel.candidateCount1Min + 1;
-  //per1MinuteStatisticsModel.candidateCount1Min++;
   per1MinuteStatisticsModel.primeCount1Min =
       per1MinuteStatisticsModel.primeCount1Min + 1;
 

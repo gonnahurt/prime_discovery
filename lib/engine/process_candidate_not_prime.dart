@@ -9,18 +9,21 @@ void processCandidateNotPrime(
   Per1MinuteStatisticsModel per1MinuteStatisticsModel,
   PerTenSecondsStatisticsModel perTenSecondsStatisticsModel,
 ) {
+  //
+  // print('COMPOSITE');
+
   //10sec
   perTenSecondsStatisticsModel.candidateCount10Sec =
       perTenSecondsStatisticsModel.candidateCount10Sec + 1;
-  perTenSecondsStatisticsModel.current10SecondPrimeCount =
-      perTenSecondsStatisticsModel.current10SecondPrimeCount + 1;
+  // perTenSecondsStatisticsModel.current10SecondPrimeCount =
+  //     perTenSecondsStatisticsModel.current10SecondPrimeCount + 1;
 
   //1min
   per1MinuteStatisticsModel.candidateCount1Min =
       per1MinuteStatisticsModel.candidateCount1Min + 1;
   //per1MinuteStatisticsModel.candidateCount1Min++;
-  per1MinuteStatisticsModel.primeCount1Min =
-      per1MinuteStatisticsModel.primeCount1Min + 1;
+  // per1MinuteStatisticsModel.primeCount1Min =
+  //     per1MinuteStatisticsModel.primeCount1Min + 1;
 
   per1MinuteStatisticsModel.timeGapEnd1Min =
       DateTime.now().millisecondsSinceEpoch;

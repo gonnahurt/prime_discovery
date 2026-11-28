@@ -42,13 +42,14 @@ import 'dart:async';
 
 import 'package:prime_discovery/models/recovery_model.dart';
 import 'package:prime_discovery/models/config_model.dart';
-import 'package:prime_discovery/models/session_model.dart';
+//import 'package:prime_discovery/models/session_model.dart';
 import 'package:prime_discovery/models/statistics_model.dart';
 import 'package:prime_discovery/services/statistics_service.dart';
 
 import '../utilities/formatters.dart';
-import '../engine/process_candidate_prime.dart';
-import 'time_manager.dart';
+
+//import '../engine/process_candidate_prime.dart';
+//import 'time_manager.dart';
 
 // For All (10 Sec, 1 min, 1 million, cycle & session)
 // DONE -- Candidates Tested //updated at is prime
@@ -157,7 +158,8 @@ class Run10SecondStatistics {
 
     perTenSecondsStatisticsModel.candidateCount10Sec = 0;
     perTenSecondsStatisticsModel.current10SecondPrimeCount = 0;
-    return ('The wheel structure decreased the candidates to be evaluated by ${wheelEfficiency}%');
+    //return '';
+    return ('The wheel structure decreased the candidates to be evaluated by ${wheelEfficiency.toStringAsFixed(3)}%');
   }
 
   // void display10secondsStatistics(
@@ -406,7 +408,7 @@ Future<void> logCreate(RecoveryData recoveryData, ConfigData configData) async {
   String standardString = now.toString();
   //final separator = Platform.pathSeparator;
   final File logFile = File(
-    '${configData.currentDriveLetter}${configData.primeStorageFolderName}\\$configData.fileNameLog}',
+    '${configData.currentDriveLetter}${configData.primeStorageFolderName}\\${configData.fileNameLog}',
   );
   await logFile.writeAsString('''
 Statistics-

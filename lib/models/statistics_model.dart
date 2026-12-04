@@ -14,6 +14,13 @@ class PerTenSecondsStatisticsModel {
   int time10SecStart;
   int time10SecEnd;
 
+  double lastCandidatesPerSecond;
+  double lastPrimesPerSecond;
+  double lastWheelEfficiency;
+
+  int lastCandidateCount10Sec;
+  int lastPrimeCount10Sec;
+
   PerTenSecondsStatisticsModel({
     required this.candidateCount10Sec,
     required this.startingInteger10Sec,
@@ -21,6 +28,11 @@ class PerTenSecondsStatisticsModel {
     required this.current10SecondPrimeCount,
     required this.time10SecStart,
     required this.time10SecEnd,
+    required this.lastCandidatesPerSecond,
+    required this.lastPrimesPerSecond,
+    required this.lastWheelEfficiency,
+    required this.lastCandidateCount10Sec,
+    required this.lastPrimeCount10Sec,
   });
 
   PerTenSecondsStatisticsModel.initial()
@@ -29,7 +41,12 @@ class PerTenSecondsStatisticsModel {
       endingInteger10Sec = 2,
       current10SecondPrimeCount = 1,
       time10SecEnd = DateTime.now().millisecondsSinceEpoch,
-      time10SecStart = DateTime.now().millisecondsSinceEpoch;
+      time10SecStart = DateTime.now().millisecondsSinceEpoch,
+      lastCandidatesPerSecond = 0.0,
+      lastPrimesPerSecond = 0.0,
+      lastWheelEfficiency = 0.0,
+      lastCandidateCount10Sec = 0,
+      lastPrimeCount10Sec = 0;
 }
 
 class Per1MinuteStatisticsModel {

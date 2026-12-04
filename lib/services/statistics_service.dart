@@ -134,7 +134,7 @@ class CycleStatisticsService {}
 
 double primeDensity(RecoveryData recoveryData) {
   double primePercent =
-      (recoveryData.primesDiscoveredCount.toDouble() -
+      (recoveryData.primesCount.toDouble() -
       recoveryData.currentPrime.toDouble());
   return (primePercent);
 }

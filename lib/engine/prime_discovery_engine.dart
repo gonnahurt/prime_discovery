@@ -65,7 +65,7 @@ class PrimeDiscoveryEngine {
 
   bool isPrime = true;
 
-  int maxInt64 = 9223372036854775807;
+  int maxInt64 = 9223372036854775807; // 9,223,372,036,854,775,807
 
   Future<void> primeDetermination() async {
     //===============================================================
@@ -83,82 +83,98 @@ class PrimeDiscoveryEngine {
     // Continues until Int64 limit is reached.
     //===============================================================
     while (recoveryData.currentCandidate <= maxInt64) {
+      //===========================================================
+      // TEMPORARY DEBUG: Pause / Resume Validation
+      //
+      // Purpose:
+      // Verify that the engine actually reaches the top of the
+      // loop and correctly responds to pause requests.
+      //
+      // Remove after Pause/Resume is fully validated.
+      //===========================================================
+      // print('TOP OF LOOP');
+
+      //===========================================================
+      // Stop Processing
+      //
+      // Breaks completely out of the engine loop.
+      // Future enhancement:
+      // Save recovery state before breaking.
+      //===========================================================
+      if (recoveryData.engineStatus == EngineStatus.paused) {
+        break;
+      }
+
+      //===========================================================
+      // Pause Processing
+      //
+      // While paused:
+      // 1. Do NOT evaluate candidates.
+      // 2. Do NOT discover primes.
+      // 3. Do NOT update statistics.
+      // 4. Do NOT advance wheel position.
+      //
+      // Check every 100ms to see if pause has been released.
+      //===========================================================
+      if (recoveryData.engineStatus == EngineStatus.paused) {
+        //=======================================================
+        // TEMPORARY DEBUG
+        //
+        // Should continuously print while paused.
+        // Remove after testing.
+        //=======================================================
+        // print('ENGINE PAUSED');
+
+        await Future.delayed(const Duration(milliseconds: 100));
+
+        continue;
+      }
+
+      //===========================================================
+      // TEMPORARY DEBUG
+      //
+      // Should only print when actively processing.
+      // Remove after testing.
+      //===========================================================
+      // print('ENGINE RUNNING');
+
       isPrime = true;
 
-      //===============================================================
+      // Temporary UI-yield experiment.
+      // Remove later when isolates are implemented.
+      await Future.delayed(const Duration(milliseconds: 1));
+
+      //===========================================================
       // Wheel Transition Section
-      //
-      // Determines whether the current candidate has crossed into
-      // a new primorial range and therefore requires a different wheel.
-      //
-      // Examples:
-      //
-      // Candidate >= 209       -> Load Wheel 7
-      // Candidate >= 2309      -> Load Wheel 11
-      // Candidate >= 30029     -> Load Wheel 13
-      // Candidate >= 510509    -> Load Wheel 17
-      //
-      // Once Wheel 29 is loaded, wheelChecksComplete becomes true
-      // and this check is skipped forever.
-      //===============================================================
+      //===========================================================
       if (!recoveryData.wheelChecksComplete) {
         await wheelDetermine();
       }
 
-      //=============================================================
+      //===========================================================
       // Candidate Preparation Section
-      //
-      // Calculates values needed for primality testing.
-      //
-      // Only divisors <= sqrt(candidate) need to be tested.
-      //
-      // Example:
-      // Candidate = 100
-      // sqrt(100) = 10
-      // No divisor greater than 10 needs checking.
-      //=============================================================
+      //===========================================================
       candidateSqrt = sqrt(recoveryData.currentCandidate).floor();
 
-      //=============================================================
+      //===========================================================
       // Trial Division Section
-      //
-      // Tests the current candidate against all previously
-      // discovered primes up to sqrt(candidate).
-      //
-      // Candidate is composite if any stored prime divides evenly.
-      //
-      // Candidate is prime if no divisor is found.
-      //
-      // skipInitialPrimes avoids testing wheel primes that are
-      // already guaranteed absent by wheel construction.
-      //=============================================================
-      for (
-        int i = skipInitialPrimes;
-        i < recoveryData.primesDiscoveredCount;
-        i++
-      ) {
-        //BENCHMARK AT LATER DATE
-        // if (candidateSqrt == sqrt(recoveryData.currentCandidate).floorToDouble()) {
-        //   isPrime = false;
-        //   break;
-        // } else {
-        //   candidateSqrt = sqrt(recoveryData.currentCandidate).floorToDouble();
-        // }
-        // int gapValue =
-        // if (determinedPrime >= 30029 && determinedPrime < 30179) {
-
+      //===========================================================
+      for (int i = skipInitialPrimes; i < recoveryData.primesCount; i++) {
         if (primeCache[i] > candidateSqrt) {
           break;
         }
+
         if (recoveryData.currentCandidate % primeCache[i] == 0) {
           isPrime = false;
           break;
         }
       }
 
+      //===========================================================
+      // Prime / Composite Processing
+      //===========================================================
       if (isPrime) {
-        primeCache[recoveryData.primesDiscoveredCount] =
-            recoveryData.currentCandidate;
+        primeCache[recoveryData.primesCount] = recoveryData.currentCandidate;
 
         await processCandidatePrime(
           recoveryData.currentCandidate,
@@ -169,14 +185,6 @@ class PrimeDiscoveryEngine {
           primeCache,
           configData,
         );
-
-        //=============================================================
-        // Composite Processing Section
-        //
-        // Candidate was divisible by a previously determined prime.
-        //
-        // Update statistics and continue.
-        //=============================================================
       } else {
         processCandidateNotPrime(
           recoveryData,
@@ -186,26 +194,16 @@ class PrimeDiscoveryEngine {
         );
       }
 
-      //=============================================================
+      //===========================================================
       // Wheel Advancement Section
-      //
-      // Move directly to the next wheel survivor.
-      //
-      // Example (Wheel 5):
-      //
-      // 29 + 2 = 31
-      // 31 + 6 = 37
-      // 37 + 4 = 41
-      //
-      // This eliminates trivial composites before
-      // any primality testing occurs.
-      //=============================================================
+      //===========================================================
       recoveryData.currentCandidate =
           recoveryData.currentCandidate +
           primeWheel[recoveryData.wheelPosition];
+
       wheelPositionLoop();
-    } //END while
-  } //END Method Prime Determination
+    } // END while
+  } // END primeDetermination()
 
   void wheelPositionLoop() {
     recoveryData.wheelPosition++;
@@ -246,32 +244,33 @@ class PrimeDiscoveryEngine {
       recoveryData.currentCandidate = 2;
       await wheelEmploy(fileName);
       recoveryData.wheel_01 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_01';
+      recoveryData.skipInitialPrimes = 0;
       return;
     }
 
     if (recoveryData.currentCandidate >= 5 &&
         recoveryData.currentCandidate < 209 &&
         !recoveryData.wheel_05) {
-      skipInitialPrimes += 2;
       recoveryData.currentCandidate = w5;
       String fileName = '$filePath/wheel_05.bin';
       await wheelEmploy(fileName);
       recoveryData.wheel_05 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_05';
+      //1 is intentionally skipped as wheel_05 uses gaps not divisible by 2,3 & 5
+      recoveryData.skipInitialPrimes = 2;
       return;
     }
 
     if (recoveryData.currentCandidate >= w7 &&
         recoveryData.currentCandidate < w11 &&
         !recoveryData.wheel_07) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w7;
       String fileName = '$filePath/wheel_07.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w7, 15);
       recoveryData.wheel_07 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_07';
+      recoveryData.skipInitialPrimes = 3;
       return;
     }
 
@@ -279,90 +278,75 @@ class PrimeDiscoveryEngine {
     if (recoveryData.currentCandidate >= w11 &&
         recoveryData.currentCandidate < w13 &&
         !recoveryData.wheel_11) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w11;
       String fileName = '$filePath/wheel_11.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w11, 15);
       recoveryData.wheel_11 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_11';
+      recoveryData.skipInitialPrimes = 4;
       return;
     }
 
     if (recoveryData.currentCandidate >= w13 &&
         recoveryData.currentCandidate < w17 &&
         !recoveryData.wheel_13) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w13;
       String fileName = '$filePath/wheel_13.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w13, 15);
       recoveryData.wheel_13 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_13';
+      recoveryData.skipInitialPrimes = 5;
       return;
     }
 
     if (recoveryData.currentCandidate >= w17 &&
         recoveryData.currentCandidate < w19 &&
         !recoveryData.wheel_17) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w17;
       String fileName = '$filePath/wheel_17.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w17, 15);
       recoveryData.wheel_17 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_17';
+      recoveryData.skipInitialPrimes = 6;
       return;
     }
 
     if (recoveryData.currentCandidate >= w19 &&
         recoveryData.currentCandidate < w23 &&
         !recoveryData.wheel_19) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w19;
       String fileName = '$filePath/wheel_19.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w19, 15);
       recoveryData.wheel_19 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_19';
+      recoveryData.skipInitialPrimes = 7;
       return;
     }
 
     if (recoveryData.currentCandidate >= w23 &&
         recoveryData.currentCandidate < w29 &&
         !recoveryData.wheel_23) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w23;
       String fileName = '$filePath/wheel_23.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w23, 15);
       recoveryData.wheel_23 = true;
-      wheelData(fileName);
+      recoveryData.wheel = 'wheel_23';
+      recoveryData.skipInitialPrimes = 8;
       return;
     }
 
     if (recoveryData.currentCandidate >= w29 &&
         recoveryData.currentCandidate < maxInt64 &&
         !recoveryData.wheel_29) {
-      skipInitialPrimes += 1;
       recoveryData.currentCandidate = w29;
       String fileName = '$filePath/wheel_29.bin';
       await wheelEmploy(fileName);
-      debugWheelContents(w29, 15);
       recoveryData.wheel_29 = true;
-      wheelData(fileName);
       recoveryData.wheelChecksComplete = true;
+      recoveryData.wheel = 'wheel_29';
+      recoveryData.skipInitialPrimes = 9;
       return;
     }
-  }
-
-  void wheelData(String filename) {
-    print('\n==================================================');
-    print('LOADING ${filename.split('/').last}');
-    print('==================================================');
-    print('File: $filename');
-    print('Start Candidate: ${recoveryData.currentCandidate}');
-    print('Skip Initial Primes: $skipInitialPrimes');
   }
 
   //import the gaps from the file into primeWheel
@@ -376,75 +360,11 @@ class PrimeDiscoveryEngine {
 
     recoveryData.wheelPosition = 0;
 
-    print('Loaded ${primeWheel.length} gaps');
+    //print('Loaded ${primeWheel.length} gaps');
   }
 
   Future<void> recoveryRestart() async {
     //assign critical variables
     await jsonRecovery(recoveryData, configData, perMillionStatisticsModel);
-  }
-
-  void debugWheel07Candidate() {
-    // Only show Wheel 07 range
-    if (recoveryData.currentCandidate < 199 ||
-        recoveryData.currentCandidate >= 2297) {
-      return;
-    }
-
-    bool candidateVerified =
-        recoveryData.currentCandidate % 2 != 0 &&
-        recoveryData.currentCandidate % 3 != 0 &&
-        recoveryData.currentCandidate % 5 != 0 &&
-        recoveryData.currentCandidate % 7 != 0;
-
-    print(
-      'Candidate: ${recoveryData.currentCandidate.toString().padRight(6)}'
-      'WheelPos: ${recoveryData.wheelPosition.toString().padRight(4)}'
-      'Gap: ${primeWheel[recoveryData.wheelPosition].toString().padRight(4)}'
-      'CandidateVerified: ${candidateVerified ? 'Y' : 'N'}',
-    );
-  }
-
-  void debugPrimeValidation() {
-    if (recoveryData.currentCandidate < 199 ||
-        recoveryData.currentCandidate >= 2297) {
-      return;
-    }
-
-    bool actualPrime = true;
-    int divisor = 0;
-
-    for (int i = 2; i <= sqrt(recoveryData.currentCandidate).floor(); i++) {
-      if (recoveryData.currentCandidate % i == 0) {
-        actualPrime = false;
-        divisor = i;
-        break;
-      }
-    }
-
-    if (actualPrime) {
-      print(
-        'Candidate: ${recoveryData.currentCandidate.toString().padRight(6)}'
-        'Actual Prime: ${(actualPrime ? 'Y' : 'N').padRight(3)}'
-        'Determined Prime: ${(isPrime ? 'Y' : 'N').padRight(3)}'
-        'Divisor: ${divisor == 0 ? '-' : divisor}',
-      );
-    }
-  }
-
-  void debugWheelContents(int startValue, int count) {
-    int survivor = startValue;
-
-    print('\nSTART: $survivor');
-
-    for (int i = 0; i < count; i++) {
-      int gap = primeWheel[i];
-      survivor += gap;
-
-      print(
-        'Gap[$i]: ${gap.toString().padRight(3)} '
-        '-> Survivor: $survivor',
-      );
-    }
   }
 } //END Class PrimeDiscoveryEngine

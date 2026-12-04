@@ -1,11 +1,14 @@
 class RecoveryData {
   // Recovery / Versioning
+  int editStart;
   int versionNum;
   int fileCount;
 
+  String wheel;
+
   // Prime Discovery
   int currentPrime;
-  int primesDiscoveredCount;
+  int primesCount;
   int currentCandidate;
   int currentCandidateCount;
 
@@ -34,12 +37,20 @@ class RecoveryData {
   bool wheel_29;
   bool wheelChecksComplete;
 
+  EngineStatus engineStatus;
+  RecoveryStatus recoveryStatus;
+
+  int skipInitialPrimes;
+  int editEnd;
+
   RecoveryData({
+    required this.editStart,
     required this.versionNum,
     required this.fileCount,
+    required this.wheel,
 
     required this.currentPrime,
-    required this.primesDiscoveredCount,
+    required this.primesCount,
     required this.currentCandidate,
     required this.currentCandidateCount,
 
@@ -63,14 +74,21 @@ class RecoveryData {
     required this.wheel_23,
     required this.wheel_29,
     required this.wheelChecksComplete,
+
+    required this.engineStatus,
+    required this.recoveryStatus,
+
+    required this.skipInitialPrimes,
+    required this.editEnd,
   });
 
   RecoveryData.initial()
-    : versionNum = 1,
+    : editStart = 1,
+      versionNum = 1,
       fileCount = 1,
-
+      wheel = 'wheel_01',
       currentPrime = 2,
-      primesDiscoveredCount = 0,
+      primesCount = 0,
       currentCandidate = 2,
       currentCandidateCount = 1,
 
@@ -93,5 +111,15 @@ class RecoveryData {
       wheel_19 = false,
       wheel_23 = false,
       wheel_29 = false,
-      wheelChecksComplete = false;
+      wheelChecksComplete = false,
+
+      engineStatus = EngineStatus.running,
+      recoveryStatus = RecoveryStatus.standby,
+
+      skipInitialPrimes = 0,
+      editEnd = 1;
 }
+
+enum EngineStatus { running, paused, idle }
+
+enum RecoveryStatus { standby, intentional, crash, recovering }

@@ -29,13 +29,13 @@ Future<void> writeFile(
     );
 
     print('Writing...');
-    print('Prime Count: ${recoveryData.primesDiscoveredCount}');
+    print('Prime Count: ${recoveryData.primesCount}');
     print('Cache Length: ${primeCache.length}');
     print('Byte Length: ${primeCache.buffer.asUint8List().length}');
 
     print(
       'Expected Write Size: '
-      '${recoveryData.primesDiscoveredCount * 8} bytes',
+      '${recoveryData.primesCount * 8} bytes',
     );
     // Write asynchronously to .dat file
     await file.writeAsBytes(primeCache.buffer.asUint8List());

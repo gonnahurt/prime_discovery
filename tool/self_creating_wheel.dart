@@ -10,14 +10,15 @@ void main() async {
   // int w19 = (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19) - 1; //9,699,689
   // int w23 = (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23) - 1; //223,092,869
   // int w29 = (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29) - 1; //6,469,693,229
+  // int w31 = (2 * 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23 * 29 * 31) - 1; //200,560,490,129
 
   //====================================================================
   // Configuration Section
   // Defines the wheel to generate and initializes
   // variables used throughout wheel creation.
   //====================================================================
-
-  const int wheelNumber = 5;
+  final start = DateTime.now().millisecondsSinceEpoch;
+  const int wheelNumber = 31;
 
   int wheelIndex = 0;
 
@@ -25,7 +26,7 @@ void main() async {
   // Starts at 2 because the wheel always includes 2.
   int wheelPeriod = 2;
 
-  List<int> primeCheck = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+  List<int> primeCheck = [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37];
 
   int startingPoint = 2;
   int endingPoint = 1;
@@ -123,9 +124,9 @@ void main() async {
       wheel[wheelIndex] = gap;
       //print(gap);
       survivorCount++;
-      // if (survivorCount % 1000000 == 0) {
-      //   print('${survivorCount / 1000000}');
-      // }
+      if (survivorCount % 1000000 == 0) {
+        print('${survivorCount / 1000000}');
+      }
       lastSurvivor = currentCandidate;
       wheelIndex++;
     }
@@ -243,12 +244,15 @@ void main() async {
       'Prime $firstSurvivor',
     );
   }
-
+  final end = DateTime.now().millisecondsSinceEpoch;
+  String totalTime = '';
+  totalTime = await calculatedRunTime(start, end);
   print('Wheel number: $wheelNumber');
   print('Wheel begins at: $startingPoint');
   print('Wheel ends at: $endingPoint');
   print('Pattern length: $patternSize');
   print('Largest gap in wheel $wheelNumber: $largestGap');
+  print(totalTime);
 }
 
 //====================================================================
@@ -279,4 +283,26 @@ Future<void> generateFile({
   print('File created: $filePath');
   print('Entries: ${bytes.length}');
   print('Size: ${bytes.lengthInBytes} bytes');
+}
+
+//TIME passed between values sent
+Future<String> calculatedRunTime(int timeStart, int timeEnd) async {
+  int ms = timeEnd - timeStart;
+  //int ms = calculatedTime;
+
+  int years = (ms / 31795200000).floor();
+  int months = ((ms % 31795200000) / 2419200000).floor();
+  int weeks = ((ms % 2419200000) / 604800000).floor();
+  int days = ((ms % 604800000) / 86400000).floor();
+  int hours = ((ms % 86400000) / 3600000).floor();
+  int mins = ((ms % 3600000) / 60000).floor();
+  int secs = ((ms % 60000) / 1000).floor();
+  int milli = (ms % 1000).floor();
+  //int micro = 0;
+
+  return ('''
+          Time to Complete: 
+          $years years : $months months : $weeks weeks : $days days 
+          $hours hours : $mins minutes : $secs seconds : $milli ms
+          ''');
 }

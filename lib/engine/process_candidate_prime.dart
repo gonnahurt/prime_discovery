@@ -13,52 +13,52 @@ Future<void> processCandidatePrime(
   primeCache,
   configData,
 ) async {
-  recoveryData.primesDiscoveredCount = recoveryData.primesDiscoveredCount + 1;
+  recoveryData.primesCount = recoveryData.primesCount + 1;
 
   int mill = 0;
-  if (primeCache[recoveryData.primesDiscoveredCount - 1] < 210) {
-    print('${primeCache[recoveryData.primesDiscoveredCount - 1]}');
+  if (primeCache[recoveryData.primesCount - 1] < 210) {
+    print('${primeCache[recoveryData.primesCount - 1]}');
   }
 
-  if (recoveryData.primesDiscoveredCount % 1000000 == 0) {
-    mill = (recoveryData.primesDiscoveredCount / 1000000).toInt();
+  if (recoveryData.primesCount % 1000000 == 0) {
+    mill = (recoveryData.primesCount / 1000000).toInt();
     print('$mill million determined');
     print(
-      'Prime #${recoveryData.primesDiscoveredCount}: '
-      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+      'Prime #${recoveryData.primesCount}: '
+      '${primeCache[recoveryData.primesCount - 1]}',
     );
   }
 
-  if (recoveryData.primesDiscoveredCount % 1000000 == 1) {
+  if (recoveryData.primesCount % 1000000 == 1) {
     print(
-      'Prime #${recoveryData.primesDiscoveredCount}: '
-      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+      'Prime #${recoveryData.primesCount}: '
+      '${primeCache[recoveryData.primesCount - 1]}',
     );
   }
 
-  if (recoveryData.primesDiscoveredCount % 1000000 == 2) {
+  if (recoveryData.primesCount % 1000000 == 2) {
     print(
-      'Prime #${recoveryData.primesDiscoveredCount}: '
-      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+      'Prime #${recoveryData.primesCount}: '
+      '${primeCache[recoveryData.primesCount - 1]}',
     );
   }
 
-  if (recoveryData.primesDiscoveredCount % 1000000 == 3) {
+  if (recoveryData.primesCount % 1000000 == 3) {
     print(
-      'Prime #${recoveryData.primesDiscoveredCount}: '
-      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+      'Prime #${recoveryData.primesCount}: '
+      '${primeCache[recoveryData.primesCount - 1]}',
     );
   }
 
-  if (recoveryData.primesDiscoveredCount % 1000000 == 4) {
+  if (recoveryData.primesCount % 1000000 == 4) {
     print(
-      'Prime #${recoveryData.primesDiscoveredCount}: '
-      '${primeCache[recoveryData.primesDiscoveredCount - 1]}',
+      'Prime #${recoveryData.primesCount}: '
+      '${primeCache[recoveryData.primesCount - 1]}',
     );
   }
 
-  if (recoveryData.primesDiscoveredCount % 13000000 == 0) {
-    mill = (recoveryData.primesDiscoveredCount / 13000000).toInt();
+  if (recoveryData.primesCount % 13000000 == 0) {
+    mill = (recoveryData.primesCount / 13000000).toInt();
     print('File #$mill - time to generate file');
     await writeFile(recoveryData, configData, primeCache);
   }

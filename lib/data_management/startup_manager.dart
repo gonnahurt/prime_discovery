@@ -53,7 +53,7 @@ class Query {
     cycleStatisticsData.priorCycleTime = initial;
     sessionStatisticsData.priorSessionTime = initial;
 
-    await jsonCreate(recoveryData, configData, perMillionData, initial);
+    await jsonWrite(recoveryData, configData, perMillionData);
     await logCreate(recoveryData, configData);
   }
 

@@ -79,7 +79,7 @@ class Run10SecondStatistics {
         10 Second Statistics
         ==================== 
         ${getCycleTime()}         
-        ${commas(recoveryData.primesDiscoveredCount)}: total primes discovered
+        ${commas(recoveryData.primesCount)}: total primes discovered
         ${commas(recoveryData.currentPrime)}: largest prime discovered
         ${(candidatesTested_10SecManager(recoveryData: recoveryData, perTenSecondsStatisticsModel: perTenSecondsStatisticsModel))} 
         ${(candidatesEvaluatedPerSecond(recoveryData: recoveryData, perTenSecondsStatisticsModel: perTenSecondsStatisticsModel))} 
@@ -155,7 +155,22 @@ class Run10SecondStatistics {
       recoveryData,
       perTenSecondsStatisticsModel,
     );
+    perTenSecondsStatisticsModel.lastCandidatesPerSecond =
+        perTenSecondsStatisticsModel.candidateCount10Sec / 10;
 
+    perTenSecondsStatisticsModel.lastPrimesPerSecond =
+        perTenSecondsStatisticsModel.current10SecondPrimeCount / 10;
+
+    perTenSecondsStatisticsModel.lastWheelEfficiency = service
+        .wheelEffectivenessService(recoveryData, perTenSecondsStatisticsModel);
+
+    perTenSecondsStatisticsModel.lastCandidateCount10Sec =
+        perTenSecondsStatisticsModel.candidateCount10Sec;
+
+    perTenSecondsStatisticsModel.lastPrimeCount10Sec =
+        perTenSecondsStatisticsModel.current10SecondPrimeCount;
+
+    //RESETS
     perTenSecondsStatisticsModel.candidateCount10Sec = 0;
     perTenSecondsStatisticsModel.current10SecondPrimeCount = 0;
     //return '';
@@ -186,7 +201,7 @@ class Run1MinuteStatistics {
          1 Minute Statistics
          ==================== 
          ${getCycleTime()}
-         ${commas(recoveryData.primesDiscoveredCount)}: total primes discovered
+         ${commas(recoveryData.primesCount)}: total primes discovered
          ${commas(recoveryData.currentPrime)}: largest prime discovered
          ${(candidatesTested_1MinManager(recoveryData: recoveryData, per1MinuteStatisticsModel: per1MinuteStatisticsModel))}
          ${(candidatesEvaluatedPerSecond(recoveryData: recoveryData, per1MinuteStatisticsModel: per1MinuteStatisticsModel))}

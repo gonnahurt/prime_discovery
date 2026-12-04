@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:prime_discovery/engine/prime_discovery_engine.dart';
 import 'package:prime_discovery/screens/home_screen.dart';
+import 'package:prime_discovery/models/recovery_model.dart';
+import 'package:prime_discovery/models/statistics_model.dart';
 
 import '../data_management/startup_manager.dart';
 
@@ -21,11 +23,22 @@ Future<void> main() async {
   );
 
   engine.primeDetermination();
-  runApp(const MyApp());
+  runApp(
+    MyApp(
+      recoveryData: curious.recoveryData,
+      perTenSecondsStatisticsModel: curious.perSecondData,
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final RecoveryData recoveryData;
+  final PerTenSecondsStatisticsModel perTenSecondsStatisticsModel;
+  const MyApp({
+    super.key,
+    required this.recoveryData,
+    required this.perTenSecondsStatisticsModel,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +46,7 @@ class MyApp extends StatelessWidget {
       title: 'Prime Discovery',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
-      home: const HomeScreen(),
+      home: HomeScreen(recoveryData, perTenSecondsStatisticsModel),
     );
   }
 }
